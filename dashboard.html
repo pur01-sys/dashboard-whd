@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHD Budget Dashboard 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#1a1a2e;font-size:13px}
+.db{padding:14px;max-width:900px;margin:0 auto}
+
+.header{background:#c62828;border-radius:12px;padding:14px 20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.h-title{color:#fff;font-size:15px;font-weight:700}
+.h-sub{color:rgba(255,255,255,.75);font-size:11px;margin-top:2px}
+.h-badge{background:rgba(255,255,255,.2);color:#fff;font-size:10px;padding:3px 9px;border-radius:20px;margin-top:5px;display:inline-block}
+.h-right{text-align:right;color:#fff}
+.h-date{font-size:20px;font-weight:700}
+.h-datesub{font-size:10px;opacity:.7;margin-top:2px}
+
+.kpi4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:10px;padding:12px 13px;border-left:3px solid #ccc}
+.kpi.red{border-color:#c62828}.kpi.green{border-color:#2e7d32}.kpi.amber{border-color:#e65100}.kpi.blue{border-color:#1565c0}
+.kpi-label{font-size:10px;color:#888;margin-bottom:3px;font-weight:500}
+.kpi-value{font-size:20px;font-weight:700;color:#1a1a2e;line-height:1}
+.kpi.red .kpi-value{color:#c62828}.kpi.amber .kpi-value{color:#e65100}.kpi.blue .kpi-value{color:#1565c0}.kpi.green .kpi-value{color:#2e7d32}
+.kpi-delta{font-size:10px;margin-top:4px;color:#888}
+.delta-up{color:#c62828}.delta-ok{color:#2e7d32}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.card{background:#fff;border-radius:12px;padding:14px 16px}
+.card-full{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.c-title{font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.c-badge{font-size:9px;padding:2px 8px;border-radius:20px;font-weight:500;text-transform:none;letter-spacing:0}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.insight{background:#fff;border-radius:10px;padding:11px 13px;border-top:3px solid #e0e0e0}
+.insight.danger{border-color:#c62828}.insight.warn{border-color:#e65100}.insight.ok{border-color:#2e7d32}.insight.info{border-color:#1565c0}
+.ins-icon{font-size:16px;margin-bottom:4px}
+.ins-title{font-size:11px;font-weight:700;color:#1a1a2e;margin-bottom:2px}
+.ins-body{font-size:10px;color:#666;line-height:1.5}
+
+.prog-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.prog-label{font-size:11px;color:#333;width:130px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog-track{flex:1;background:#f0f0f0;border-radius:4px;height:12px;position:relative;overflow:hidden}
+.prog-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px}
+.prog-bud{background:#B5D4F4}.prog-act{background:#378ADD;opacity:.9}.prog-over{background:#E24B4A}
+.prog-num{font-size:10px;color:#888;width:80px;text-align:right;flex-shrink:0}
+.prog-tag{font-size:9px;padding:1px 6px;border-radius:10px;font-weight:600;flex-shrink:0;width:46px;text-align:center}
+.tag-r{background:#FCEBEB;color:#A32D2D}.tag-g{background:#EAF3DE;color:#3B6D11}.tag-n{background:#f0f0f0;color:#aaa}
+
+.mo-table{width:100%;border-collapse:collapse;font-size:11px}
+.mo-table th{background:#f8f8f8;color:#888;font-weight:600;padding:7px 8px;text-align:right;font-size:10px;border-bottom:1px solid #eee}
+.mo-table th:first-child{text-align:left}
+.mo-table td{padding:7px 8px;text-align:right;border-bottom:0.5px solid #f0f0f0;color:#333}
+.mo-table td:first-child{text-align:left;font-weight:500;color:#1a1a2e}
+.mo-table tr:hover td{background:#fafafa}
+.over{color:#c62828;font-weight:700}.ok-c{color:#2e7d32}.empty{color:#ccc}
+.pill{display:inline-block;font-size:9px;padding:2px 7px;border-radius:10px;font-weight:600}
+.pill-r{background:#FCEBEB;color:#A32D2D}.pill-g{background:#EAF3DE;color:#3B6D11}.pill-n{background:#f0f0f0;color:#aaa}
+
+.legend{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:#888}
+.leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+.footer{text-align:center;font-size:10px;color:#bbb;margin-top:14px;padding-top:10px;border-top:0.5px solid #e8e8e8}
+
+@media(max-width:500px){
+  .kpi4{grid-template-columns:1fr 1fr}
+  .row2{grid-template-columns:1fr}
+  .insight-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="db">
+
+<div class="header">
+  <div>
+    <div class="h-title">Budget Performance Dashboard</div>
+    <div class="h-sub">โรงงานวิหารแดง (WHD) · ปีงบประมาณ 2026</div>
+    <div class="h-badge">🔴 Alert: Actual เกิน Budget 190%</div>
+  </div>
+  <div class="h-right">
+    <div class="h-date">มิ.ย. 2569</div>
+    <div class="h-datesub">อัปเดตล่าสุด</div>
+  </div>
+</div>
+
+<div class="kpi4">
+  <div class="kpi blue">
+    <div class="kpi-label">Budget ทั้งปี</div>
+    <div class="kpi-value">116K</div>
+    <div class="kpi-delta">Jan 60k · Feb 56k</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">Actual YTD</div>
+    <div class="kpi-value">221K</div>
+    <div class="kpi-delta delta-up">▲ +105K เกินวงเงิน</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">Remaining</div>
+    <div class="kpi-value">-111K</div>
+    <div class="kpi-delta delta-up">ติดลบตั้งแต่ ก.พ.</div>
+  </div>
+  <div class="kpi amber">
+    <div class="kpi-label">% Utilize</div>
+    <div class="kpi-value">191%</div>
+    <div class="kpi-delta delta-up">เกินเป้า 91%</div>
+  </div>
+</div>
+
+<div class="card-full">
+  <div class="c-title">Budget vs Actual รายเดือน <span class="c-badge badge-red">เกินงบ 2 เดือน</span></div>
+  <div style="position:relative;height:200px"><canvas id="c1"></canvas></div>
+</div>
+
+<div class="row2">
+  <div class="card">
+    <div class="c-title">Remaining สะสม <span class="c-badge badge-red">ติดลบ</span></div>
+    <div style="position:relative;height:150px"><canvas id="c2"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="c-title">% Utilize รายเดือน <span class="c-badge badge-amber">Jan–Feb</span></div>
+    <div style="position:relative;height:150px"><canvas id="c3"></canvas></div>
+  </div>
+</div>
+
+<div class="insight-grid">
+  <div class="insight danger">
+    <div class="ins-icon">🚨</div>
+    <div class="ins-title">เหล็กเส้น เกินงบ 115%</div>
+    <div class="ins-body">Budget 95,000 บาท<br>Actual 204,000 บาท<br>เกิน +109,000 บาท</div>
+  </div>
+  <div class="insight warn">
+    <div class="ins-icon">⚠️</div>
+    <div class="ins-title">คอนกรีต เกินงบเล็กน้อย</div>
+    <div class="ins-body">Budget 15,000 บาท<br>Actual 17,000 บาท<br>เกิน +2,000 บาท (13%)</div>
+  </div>
+  <div class="insight info">
+    <div class="ins-icon">📊</div>
+    <div class="ins-title">8 กลุ่มยังไม่มีข้อมูล</div>
+    <div class="ins-body">Plate, วัสดุฝัง, สิ้นเปลือง,<br>DL1, TST, MUC, Mould, Fix Cost<br>Actual = 0 ทุกเดือน</div>
+  </div>
+  <div class="insight ok">
+    <div class="ins-icon">✅</div>
+    <div class="ins-title">Jan Remaining +51,000</div>
+    <div class="ins-body">เดือนเดียวที่ยังมีงบเหลือ<br>Actual ใช้เพียง 9,000 บาท<br>จาก Budget 60,000 บาท</div>
+  </div>
+</div>
+
+<div class="card-full">
+  <div class="c-title">Budget vs Actual แต่ละกลุ่ม <span class="c-badge badge-amber">10 กลุ่ม</span></div>
+  <div class="legend">
+    <div class="leg"><div class="leg-sq" style="background:#B5D4F4"></div>Budget</div>
+    <div class="leg"><div class="leg-sq" style="background:#378ADD"></div>Actual (ปกติ)</div>
+    <div class="leg"><div class="leg-sq" style="background:#E24B4A"></div>Actual (เกิน)</div>
+  </div>
+  <div id="grps"></div>
+</div>
+
+<div class="card-full" style="margin-bottom:0">
+  <div class="c-title">ตารางสรุปรายเดือน</div>
+  <table class="mo-table">
+    <thead>
+      <tr>
+        <th>เดือน</th><th>Budget</th><th>Actual</th><th>Diff</th><th>Remaining สะสม</th><th>สถานะ</th>
+      </tr>
+    </thead>
+    <tbody id="mo-tbody"></tbody>
+  </table>
+</div>
+
+<div class="footer">WHD Budget System 2026 · โรงงานวิหารแดง · ข้อมูล ณ มิถุนายน 2569</div>
+</div>
+
+<script>
+var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var bud=[60000,56000,0,0,0,0,0,0,0,0,0,0];
+var act=[9000,200000,12000,0,0,0,0,0,0,0,0,0];
+var rem=[51000,-99000,-111000,-111000,-111000,-111000,-111000,-111000,-111000,-111000,-111000,-111000];
+
+new Chart(document.getElementById('c1'),{
+  type:'bar',
+  data:{labels:months,datasets:[
+    {label:'Budget',data:bud,backgroundColor:'#B5D4F4',borderRadius:3,borderWidth:0,barPercentage:.45},
+    {label:'Actual',data:act,backgroundColor:act.map(function(v,i){return v>bud[i]&&v>0?'#E24B4A':'#378ADD'}),borderRadius:3,borderWidth:0,barPercentage:.45}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+c.parsed.y.toLocaleString()+' บาท'}}}},
+    scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{font:{size:10},callback:function(v){return v>=1000?(v/1000).toFixed(0)+'k':v}},grid:{color:'rgba(0,0,0,0.04)'}}}
+  }
+});
+
+new Chart(document.getElementById('c2'),{
+  type:'line',
+  data:{labels:months,datasets:[
+    {label:'Remaining',data:rem,borderColor:'#E24B4A',borderWidth:2,backgroundColor:'rgba(226,75,74,0.07)',pointBackgroundColor:rem.map(function(v){return v<0?'#E24B4A':'#378ADD'}),pointRadius:3,fill:true,tension:0.3},
+    {label:'',data:months.map(function(){return 0;}),borderColor:'rgba(0,0,0,0.15)',borderWidth:1,borderDash:[4,4],pointRadius:0,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{ticks:{font:{size:9}},grid:{display:false}},y:{ticks:{font:{size:9},callback:function(v){return (v<0?'-':'')+(Math.abs(v)/1000).toFixed(0)+'k'}},grid:{color:'rgba(0,0,0,0.04)'}}}
+  }
+});
+
+new Chart(document.getElementById('c3'),{
+  type:'bar',
+  data:{labels:months,datasets:[{label:'% Utilize',data:[15,357,0,0,0,0,0,0,0,0,0,0],backgroundColor:[15,357,0,0,0,0,0,0,0,0,0,0].map(function(v){return v>100?'#E24B4A':v>0?'#378ADD':'#e0e0e0'}),borderRadius:3,borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y+'%'}}}},
+    scales:{x:{ticks:{font:{size:9}},grid:{display:false}},y:{ticks:{font:{size:9},callback:function(v){return v+'%'}},grid:{color:'rgba(0,0,0,0.04)'}}}
+  }
+});
+
+var groups=[
+  {name:'คอนกรีตผสมเสร็จ',bud:15000,act:17000},
+  {name:'เหล็กเส้น',bud:95000,act:204000},
+  {name:'เหล็ก Plate',bud:0,act:0},
+  {name:'วัสดุฝัง',bud:0,act:0},
+  {name:'วัสดุสิ้นเปลือง',bud:0,act:0},
+  {name:'ค่าแรง (DL1)',bud:0,act:0},
+  {name:'ค่าขนส่ง (TST)',bud:0,act:0},
+  {name:'ค่าใช้จ่าย (MUC)',bud:0,act:0},
+  {name:'Mould (TM)',bud:0,act:0},
+  {name:'Fix Cost',bud:6000,act:0},
+];
+var mx=Math.max.apply(null,groups.map(function(g){return Math.max(g.bud,g.act)}))||1;
+var gc=document.getElementById('grps');
+groups.forEach(function(g){
+  var ov=g.act>g.bud&&g.act>0;
+  var has=g.bud>0||g.act>0;
+  var bp=(g.bud/mx*100).toFixed(1);
+  var ap=(g.act/mx*100).toFixed(1);
+  var pct=g.bud>0?Math.round(g.act/g.bud*100):0;
+  var tag=!has?'<span class="prog-tag tag-n">-</span>':ov?'<span class="prog-tag tag-r">'+pct+'%</span>':'<span class="prog-tag tag-g">'+pct+'%</span>';
+  var d=document.createElement('div');
+  d.className='prog-row';
+  d.innerHTML='<div class="prog-label">'+g.name+'</div><div class="prog-track"><div class="prog-fill prog-bud" style="width:'+bp+'%"></div><div class="prog-fill '+(ov?'prog-over':'prog-act')+'" style="width:'+ap+'%"></div></div><div class="prog-num">'+(g.act>0?g.act.toLocaleString():g.bud>0?'('+g.bud.toLocaleString()+')':'-')+'</div>'+tag;
+  gc.appendChild(d);
+});
+
+var moData=[
+  {m:"Jan'26",bud:60000,act:9000,diff:51000,rem:51000},
+  {m:"Feb'26",bud:56000,act:200000,diff:-144000,rem:-99000},
+  {m:"Mar'26",bud:0,act:12000,diff:-12000,rem:-111000},
+  {m:"Apr'26",bud:0,act:0,diff:0,rem:-111000},
+  {m:"May'26",bud:0,act:0,diff:0,rem:-111000},
+  {m:"Jun'26",bud:0,act:0,diff:0,rem:-111000},
+  {m:"Jul'26",bud:0,act:0,diff:0,rem:-111000},
+  {m:"Aug'26",bud:0,act:0,diff:0,rem:-111000},
+  {m:"Sep'26",bud:0,act:0,diff:0,rem:-111000},
+  {m:"Oct'26",bud:0,act:0,diff:0,rem:-111000},
+  {m:"Nov'26",bud:0,act:0,diff:0,rem:-111000},
+  {m:"Dec'26",bud:0,act:0,diff:0,rem:-111000},
+];
+var tb=document.getElementById('mo-tbody');
+moData.forEach(function(r){
+  var has=r.act>0||r.bud>0;
+  var isOver=r.diff<0;
+  var pill=!has?'<span class="pill pill-n">-</span>':isOver?'<span class="pill pill-r">เกินงบ</span>':'<span class="pill pill-g">ปกติ</span>';
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+r.m+'</td>'+
+    '<td>'+(r.bud>0?r.bud.toLocaleString():'<span class="empty">-</span>')+'</td>'+
+    '<td class="'+(r.act>0&&r.act>r.bud?'over':r.act>0?'ok-c':'empty')+'">'+(r.act>0?r.act.toLocaleString():'-')+'</td>'+
+    '<td class="'+(r.diff<0?'over':r.diff>0?'ok-c':'empty')+'">'+(r.diff!==0?(r.diff>0?'+':'')+r.diff.toLocaleString():'-')+'</td>'+
+    '<td class="'+(r.rem<0?'over':'ok-c')+'">'+r.rem.toLocaleString()+'</td>'+
+    '<td>'+pill+'</td>';
+  tb.appendChild(tr);
+});
+</script>
+</body>
+</html>
